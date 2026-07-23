@@ -369,6 +369,15 @@ def index():
     Main entry point to web application, get all whitelisted LTIs and send the data to the template
     """
     user = Users.query.filter_by(user_id=int(session["canvas_user_id"])).first()
+    if int(time.time()) > user.expires_in:
+        app.logger.info(
+            (
+                "User token expired before index API check; "
+                "delegating to auth refresh flow. User: {0}"
+            ).format(user.user_id)
+        )
+        return redirect(url_for("auth"))
+
     api_key = user.api_key
     if api_key is None:
         app.logger.error("api_key not set")
@@ -381,9 +390,12 @@ def index():
 
     # Test API key to see if they need to reauthenticate
     auth_header = {"Authorization": "Bearer " + api_key}
-    r = requests.get(app.config["API_URL"] + "users/self", headers=auth_header)
+    r = requests.get(
+        app.config["API_URL"] + "users/%s/profile" % (session["canvas_user_id"]),
+        headers=auth_header,
+    )
     if "WWW-Authenticate" in r.headers:
-        # reroll oauth
+        # Let /auth try refresh first before forcing OAuth reauthorization.
         app.logger.info(
             (
                 "WWW-Authenticate found in headers, or status code was 401. "
@@ -391,13 +403,7 @@ def index():
             ).format(r.status_code, r.headers, r.url)
         )
 
-        return redirect(
-            app.config["BASE_URL"]
-            + "login/oauth2/auth?client_id="
-            + app.config["OAUTH2_ID"]
-            + "&response_type=code&redirect_uri="
-            + app.config["OAUTH2_URI"]
-        )
+        return redirect(url_for("auth"))
 
     if "WWW-Authenticate" not in r.headers and r.status_code == 401:
         # not authorized
@@ -423,13 +429,7 @@ def index():
                 r.json(),
             )
         )
-        return redirect(
-            app.config["BASE_URL"]
-            + "login/oauth2/auth?client_id="
-            + app.config["OAUTH2_ID"]
-            + "&response_type=code&redirect_uri="
-            + app.config["OAUTH2_URI"]
-        )
+        return redirect(url_for("auth"))
 
     r = requests.get(
         app.config["API_URL"]
@@ -664,7 +664,8 @@ def refresh_access_token(user):
     Use a user's refresh token to get a new access token.
 
     :rtype: dict
-    :returns: Dictionary with keys 'access_token' and 'expiration_date'.
+    :returns: Dictionary with keys 'access_token', 'expiration_date',
+        and 'refresh_token'.
         Values will be `None` if refresh fails.
     """
     refresh_token = user.refresh_key
@@ -684,7 +685,7 @@ def refresh_access_token(user):
         response.raise_for_status()
     except HTTPError:
         app.logger.exception("Failed refresh. Probably bad refresh token.")
-        return {"access_token": None, "expiration_date": None}
+        return {"access_token": None, "expiration_date": None, "refresh_token": None}
 
     try:
         response_json = response.json()
@@ -692,7 +693,7 @@ def refresh_access_token(user):
         app.logger.exception(
             "Unable to load JSON response of refresh. Possibly bad refresh token."
         )
-        return {"access_token": None, "expiration_date": None}
+        return {"access_token": None, "expiration_date": None, "refresh_token": None}
 
     if "access_token" not in response_json:
         app.logger.warning(
@@ -704,7 +705,7 @@ def refresh_access_token(user):
                 "Session: {}"
             ).format(response.url, response.status_code, payload, session)
         )
-        return {"access_token": None, "expiration_date": None}
+        return {"access_token": None, "expiration_date": None, "refresh_token": None}
 
     api_key = response_json["access_token"]
     app.logger.info("New access token created\n User: {0}".format(user.user_id))
@@ -719,14 +720,17 @@ def refresh_access_token(user):
                 "Session: {}"
             ).format(response.url, response.status_code, payload, session)
         )
-        return {"access_token": None, "expiration_date": None}
+        return {"access_token": None, "expiration_date": None, "refresh_token": None}
 
     current_time = int(time.time())
     new_expiration_date = current_time + response_json["expires_in"]
+    new_refresh_token = response_json.get("refresh_token")
 
     try:
-        # Update expiration date in db
+        # Update expiration and rotated refresh token (if provided) in db.
         user.expires_in = new_expiration_date
+        if new_refresh_token:
+            user.refresh_key = new_refresh_token
         db.session.commit()
     except Exception:
         readable_expires_in = time.strftime(
@@ -743,9 +747,13 @@ def refresh_access_token(user):
                 "new_expiration_date: {}"
             ).format(session, readable_expires_in, readable_new_expiration)
         )
-        return {"access_token": None, "expiration_date": None}
+        return {"access_token": None, "expiration_date": None, "refresh_token": None}
 
-    return {"access_token": api_key, "expiration_date": new_expiration_date}
+    return {
+        "access_token": api_key,
+        "expiration_date": new_expiration_date,
+        "refresh_token": new_refresh_token,
+    }
 
 
 # Checking the user in the db
@@ -790,6 +798,10 @@ def auth():
 
         if refresh["access_token"] and refresh["expiration_date"]:
             user.api_key = refresh["access_token"]
+            user.expires_in = refresh["expiration_date"]
+            if refresh["refresh_token"]:
+                user.refresh_key = refresh["refresh_token"]
+            db.session.commit()
             session["expires_in"] = refresh["expiration_date"]
             return redirect(url_for("index"))
         else:
@@ -815,10 +827,15 @@ def auth():
             return redirect(url_for("index"))
         else:
             # Key is bad. First try to get new one using refresh
-            new_token = refresh_access_token(user)["access_token"]
+            refresh = refresh_access_token(user)
 
-            if new_token:
-                session["api_key"] = new_token
+            if refresh["access_token"] and refresh["expiration_date"]:
+                user.api_key = refresh["access_token"]
+                user.expires_in = refresh["expiration_date"]
+                if refresh["refresh_token"]:
+                    user.refresh_key = refresh["refresh_token"]
+                db.session.commit()
+                session["expires_in"] = refresh["expiration_date"]
                 return redirect(url_for("index"))
             else:
                 # Refresh didn't work. Reauthenticate.

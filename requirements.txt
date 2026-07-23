@@ -1,8 +1,8 @@
 Flask==3.0.2
 # -e git+https://github.com/ucfcdl/pylti.git@roles#egg=PyLTI
 git+https://github.com/ucfopen/pylti1.3.git@master
-requests==2.27.1
-gunicorn==20.1.0
+requests==2.34.2
+gunicorn==23.0.0
 mysqlclient==2.1.0
 Flask-SQLAlchemy==3.0.2
 Flask-Caching==2.1.0
