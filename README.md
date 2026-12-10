@@ -2,17 +2,13 @@
 [![Coverage Status](https://coveralls.io/repos/github/ucfopen/faculty-tools/badge.svg?branch=master)](https://coveralls.io/github/ucfopen/faculty-tools?branch=master)
 [![Join UCF Open Slack Discussions](https://ucf-open-slackin.herokuapp.com/badge.svg)](https://ucf-open-slackin.herokuapp.com/)
 
-[![Build Status](https://github.com/ucfopen/quiz-extensions/actions/workflows/run-tests.yml/badge.svg)](https://github.com/ucfopen/quiz-extensions/actions/workflows/run-tests.yml/)
-[![Coverage Status](https://codecov.io/gh/ucfopen/quiz-extensions/branch/master/graph/badge.svg?token=7MfeVsKdxc)](https://codecov.io/gh/ucfopen/quiz-extensions)
-[![Join UCF Open Slack Discussions](https://badgen.net/badge/icon/ucfopen?icon=slack&label=slack&color=pink)](https://dl.ucf.edu/join-ucfopen)
-
 # Table of Contents
 
 - [Installation](#installation)
   - [Download the Repository](#download-the-repository)
   - [Environment Variables](#environment-variables)
-  - [Config](#config)
   - [Run Database Migrations](#run-database-migrations)
+  - [Running Server](#running-server)
 - [Proxying](#proxying)
   - [Ngrok](#ngrok)
 - [LTI 1.3 Configuration and Installation](#lti-13-configuration-and-installation)
@@ -23,10 +19,9 @@
     - [Finish Registration](#finish-registration)
     - [Create OAuth2 API Key](#create-oauth2-api-key)
   - [Deploy to an Account or Course](#deploy-to-an-account-or-course)
+- [Tool Whitelist](#tool-whitelist)
   - [Wrapping Up](#wrapping-up)
-- [Tool Whitelist](#whitelist-)
 - [Acknowledgements](#acknowledgements)
-- [Contact Us](#contact-us)
 
 ## Installation
 
@@ -90,8 +85,6 @@ To view the container logs, use:
 make logs
 ```
 
-<!-- Use `make help` to see all your options! -->
-
 ## Proxying
 
 When running this tool locally, you will need the app to serve over HTTPS. This can be done by creating SSL Certs or via proxying:
@@ -142,11 +135,11 @@ Go to your Canvas instance and log in with your account. Make sure you have admi
 
 Now click on the Admin tab of the ribbon and click the account name where you would like to install your tool. In the navigation menu on the left, select "Developer Keys".
 
-On the "Account" tab, click "+ Developer Key" and select "+ LTI Key". Change the key name, following the syntax: "{Your first name} - Quiz Extensions". Set the owner email to your work email.
+On the "Account" tab, click "+ Developer Key" and select "+ LTI Key". Change the key name, following the syntax: "{Your first name} - Faculty Tools". Set the owner email to your work email.
 
-If installing an Instructure-hosted instance of this tool (or one that is otherwise publically accessible), select "Enter URL" and paste the full URL to the LTI Config page. (e.g. https://your-tool-domain/quiz-extensions/lticonfig)
+If installing an Instructure-hosted instance of this tool (or one that is otherwise publically accessible), select "Enter URL" and paste the full URL to the LTI Config page. (e.g. https://your-tool-domain/faculty-tools/lticonfig)
 
-If installing a **self-hosted** instance of this tool, select "Paste JSON" in the method selection menu. Post the JSON from before (e.g. [https://use-your-unique-number-here.ngrok-free.app/quiz-extensions/lticonfig](https://ngrok.com) if running locally with ngrok) in the textbox that appears.
+If installing a **self-hosted** instance of this tool, select "Paste JSON" in the method selection menu. Post the JSON from before (e.g. [https://use-your-unique-number-here.ngrok-free.app/faculty-tools/lticonfig](https://ngrok.com) if running locally with ngrok) in the textbox that appears.
 
 Save the developer key.
 
@@ -163,7 +156,7 @@ Note that Client IDs must be unique for a given issuer and cannot be used multip
 Select which key set you would like to use. Ideally, this will be the one you created earlier in the process.
 
 #### Create OAuth2 API Key
-As above, create a developer key, this time selecting the "+ API Key" option in the key creation menu. Name the key "{your name} - API Key" and set the owner email to yours. Set the redirect URI to your OAuth2 URI. (If you're self-hosting, this should be [https://use-your-unique-number-here.ngrok-free.app/quiz-extensions/oauthlogin](https://ngrok.com))
+As above, create a developer key, this time selecting the "+ API Key" option in the key creation menu. Name the key "{your name} - API Key" and set the owner email to yours. Set the redirect URI to your OAuth2 URI. (If you're self-hosting, this should be [https://use-your-unique-number-here.ngrok-free.app/faculty-tools/oauthlogin](https://ngrok.com))
 
 After creating the API key, update your .env file: set `OAUTH2_URI` to the redirect URI used in key creation and set `OAUTH2_ID` and `OAUTH2_KEY` to the ID (1000...) and key (click the "Show key" button below the ID) in the details column.
 
@@ -183,7 +176,7 @@ Select which registration you'd like to use for this deployment. Ideally, it wil
 
 When prompted, paste the deployment ID from Canvas.
 
-## The Tool Whitelist
+## Tool Whitelist
 Copy the whitelist.json template:
 ```sh
 cp whitelist.json.template whitelist.json

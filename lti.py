@@ -46,7 +46,7 @@ app = Flask(__name__)
 app.config.from_object(os.environ.get("CONFIG", "config.DevelopmentConfig"))
 app.secret_key = app.config["SECRET_KEY"]
 
-cache = Cache(app, config={"CACHE_TYPE": "simple"})
+cache = Cache(app, config={"CACHE_TYPE": "SimpleCache"})
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 register_cli(app)

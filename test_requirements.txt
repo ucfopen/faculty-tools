@@ -1,6 +1,5 @@
 -r requirements.txt
 black
-# blinker
 coverage
 flake8
 Flask-Testing>=0.8.0

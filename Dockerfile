@@ -1,4 +1,4 @@
-FROM python:3.12 as base
+FROM python:3.14 as base
 ARG REQUIREMENTS
 COPY requirements.txt /app/
 COPY test_requirements.txt /app/
