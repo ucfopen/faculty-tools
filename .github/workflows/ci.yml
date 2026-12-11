@@ -3,7 +3,6 @@ name: Run Python Tests and Build Image
 on:
   push:
     branches:
-      - issue/21-dockerize
       - develop
       - master
 
@@ -36,13 +35,8 @@ jobs:
         run: black --check .
       - name: Lint markdown files
         uses: bewuethr/mdl-action@v1
-      # - name: Load dotenv
-      #   uses: falti/dotenv-action@v0.2.5
       - name: Environment Variables from Dotenv
         uses: c-py/action-dotenv-to-setenv@v3
-      # - name: Print Repo
-      #   run: |
-      #     env
       - name: Run unittests
         run: coverage run -m unittest discover
 
@@ -82,7 +76,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: REQUIREMENTS=${{ env.REQUIREMENTS }}
-          platforms: linux/arm64 
+          platforms: linux/arm64
 
       - name: Build and push ARMv7 Docker image
         uses: docker/build-push-action@v3
@@ -93,4 +87,3 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: REQUIREMENTS=${{ env.REQUIREMENTS }}
           platforms: linux/arm/v7
-
