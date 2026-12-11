@@ -1,7 +1,8 @@
-canvasapi==0.15.0
-Flask==1.1.1
-Flask-SQLAlchemy==2.4.1
-mysqlclient
--e git+https://github.com/ucfcdl/pylti.git@roles#egg=PyLTI
-requests==2.22.0
-Werkzeug>=1.0.1  # Chrome 80 SameSite fix
+git+https://github.com/ucfopen/pylti1.3.git@master
+Flask==3.1.3
+gunicorn==27.0.1
+mysqlclient==2.3.2
+Flask-Migrate==4.1.0
+canvasapi==3.7.0
+pycryptodome==4.7.0
+Flask-Caching==2.5.1
