@@ -46,6 +46,7 @@ cp .env.template .env
 ```
 
 Fill in the .env file:
+
 - `BASE_CANVAS_SERVER_URL` should be set to your canvas server's URL.
 - `DATABASE_URI` should be set to your MySQL connection string.
 - `SECRET_KEY`: A secret key used by Flask for signing LTI 1.3 deployments. If you need help making a secure key, see [Create a Secret Key for Flask](https://gist.github.com/Thetwam/00db8de982d0202ece2420a87065c525) for instructions.
@@ -76,11 +77,13 @@ make start
 ```
 
 To stop the server, use:
+
 ```sh
 make stop
 ```
 
 To view the container logs, use:
+
 ```sh
 make logs
 ```
@@ -137,7 +140,7 @@ Now click on the Admin tab of the ribbon and click the account name where you wo
 
 On the "Account" tab, click "+ Developer Key" and select "+ LTI Key". Change the key name, following the syntax: "{Your first name} - Faculty Tools". Set the owner email to your work email.
 
-If installing an Instructure-hosted instance of this tool (or one that is otherwise publically accessible), select "Enter URL" and paste the full URL to the LTI Config page. (e.g. https://your-tool-domain/faculty-tools/lticonfig)
+If installing an Instructure-hosted instance of this tool (or one that is otherwise publically accessible), select "Enter URL" and paste the full URL to the LTI Config page. (e.g. `https://your-tool-domain/faculty-tools/lticonfig`)
 
 If installing a **self-hosted** instance of this tool, select "Paste JSON" in the method selection menu. Post the JSON from before (e.g. [https://use-your-unique-number-here.ngrok-free.app/faculty-tools/lticonfig](https://ngrok.com) if running locally with ngrok) in the textbox that appears.
 
@@ -156,6 +159,7 @@ Note that Client IDs must be unique for a given issuer and cannot be used multip
 Select which key set you would like to use. Ideally, this will be the one you created earlier in the process.
 
 #### Create OAuth2 API Key
+
 As above, create a developer key, this time selecting the "+ API Key" option in the key creation menu. Name the key "{your name} - API Key" and set the owner email to yours. Set the redirect URI to your OAuth2 URI. (If you're self-hosting, this should be [https://use-your-unique-number-here.ngrok-free.app/faculty-tools/oauthlogin](https://ngrok.com))
 
 After creating the API key, update your .env file: set `OAUTH2_URI` to the redirect URI used in key creation and set `OAUTH2_ID` and `OAUTH2_KEY` to the ID (1000...) and key (click the "Show key" button below the ID) in the details column.
@@ -177,12 +181,15 @@ Select which registration you'd like to use for this deployment. Ideally, it wil
 When prompted, paste the deployment ID from Canvas.
 
 ## Tool Whitelist
+
 Copy the whitelist.json template:
+
 ```sh
 cp whitelist.json.template whitelist.json
 ```
 
 For each tool you wish to display, add an entry to the whitelist.json file with the following format:
+
 ```js
 {
     // The name of the tool from within the Settings page
@@ -213,7 +220,7 @@ For each tool you wish to display, add an entry to the whitelist.json file with 
 
 Faculty Tools is now configured and installed! Go to the course or account in Canvas where you installed the tool and find your tool in the Course Navigation or Account Navigation. Click on the tool to launch it.
 
-## Acknowledgements:
+## Acknowledgements
 
 - 1EdTech's [LTI 1.3 Specification](https://www.imsglobal.org/spec/lti/v1p3)
 - University of Central Florida's
