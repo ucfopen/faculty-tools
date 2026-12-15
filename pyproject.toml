@@ -3,6 +3,13 @@ line-length = 88
 target_version = ['py311', 'py312', 'py313', 'py314', 'py315']
 exclude = "migrations|src"
 
+[tool.coverage.run]
+omit = [
+    "migrations/*",
+    "src/*",
+    "gunicorn_conf.py",
+]
+
 [tool.isort]
 profile = "black"
 skip = "migrations, src"

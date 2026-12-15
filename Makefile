@@ -51,6 +51,28 @@ stop: ## Stop Faculty Tools
 logs: ## View container logs (optionally specifying a service name, like `lti`)
 	$(DOCKER_COMPOSE) logs -f
 
+#===================================
+# Code quality and testing commands
+#===================================
+
+test-all: ## Run all unit tests
+	$(DOCKER_COMPOSE) run --rm lti python -m unittest
+
+lint: ## Run Python linter (flake8)
+	$(DOCKER_COMPOSE) run --rm lti flake8 .
+
+format: ## Run Python code formatter (black) and import sorter (isort). Will fix formatting errors.
+	$(DOCKER_COMPOSE) run --rm lti sh -c "black . && isort ."
+
+format-check: ## Run Python code formatter (black) and import sorter (isort) in check mode. Will not alter files.
+	${DOCKER_COMPOSE} run --rm lti sh -c "black . --check && isort . --check-only"
+
+lint-format: ## Run Python code formatter (black), import sorter (isort), and linter (flake8). Will fix formatting errors but not linting errors.
+	${DOCKER_COMPOSE} run --rm lti sh -c "black . && isort . && flake8 ."
+
+lint-format-check: ## Run Python code formatter (black) and import sorter (isort) in check mode, and linter (flake8). Will not alter files.
+	${DOCKER_COMPOSE} run --rm lti sh -c "black . --check && isort . --check-only && flake8 ."
+
 #=================================
 # Application management commands
 #=================================
@@ -72,3 +94,7 @@ register: ## Add a new registration for Zapt in a platform
 
 deploy: ## Add a new deployment for Zapt to an existing registration
 	${DOCKER_COMPOSE} run --rm -e FLASK_APP=lti.py lti flask deploy
+
+.PHONY: help
+help:
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
