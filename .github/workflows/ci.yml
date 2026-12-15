@@ -1,4 +1,4 @@
-name: Run Python Tests and Build Image
+name: Lint, Format, and Test
 
 on:
   push:
@@ -6,13 +6,8 @@ on:
       - develop
       - master
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
-  REQUIREMENTS: requirements.txt
-
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,51 +34,8 @@ jobs:
         uses: c-py/action-dotenv-to-setenv@v5
       - name: Run unittests
         run: coverage run -m unittest discover
-
-
-      - name: Log in to the Container registry
-        uses: docker/login-action@v4
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-
-      - name: Print Buildx
-        run: |
-          docker buildx ls
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: REQUIREMENTS=${{ env.REQUIREMENTS }}
-          platforms: linux/amd64
-
-      - name: Build and push ARM64 Docker image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: REQUIREMENTS=${{ env.REQUIREMENTS }}
-          platforms: linux/arm64
-
-      - name: Build and push ARMv7 Docker image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: REQUIREMENTS=${{ env.REQUIREMENTS }}
-          platforms: linux/arm/v7
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: true

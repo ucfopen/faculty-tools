@@ -1,4 +1,5 @@
-[![Run Python Tests and Build Image](https://github.com/ucfopen/faculty-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/ucfopen/faculty-tools/actions/workflows/ci.yml)
+[![Lint, Format, and Test](https://github.com/ucfopen/faculty-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/ucfopen/faculty-tools/actions/workflows/ci.yml)
+[![Build and Publish Images](https://github.com/ucfopen/faculty-tools/actions/workflows/publish-images.yml/badge.svg)](https://github.com/ucfopen/faculty-tools/actions/workflows/publish-images.yml)
 [![Coverage Status](https://coveralls.io/repos/github/ucfopen/faculty-tools/badge.svg?branch=master)](https://coveralls.io/github/ucfopen/faculty-tools?branch=master)
 [![Join UCF Open Slack Discussions](https://badgen.net/badge/icon/ucfopen?icon=slack&label=slack&color=pink)](https://dl.ucf.edu/join-ucfopen)
 
