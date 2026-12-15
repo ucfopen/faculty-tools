@@ -58,3 +58,4 @@
 [2.0.0]: https://github.com/ucfopen/faculty-tools/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/ucfopen/faculty-tools/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ucfopen/faculty-tools/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/ucfopen/faculty-tools/tree/v1.0.0

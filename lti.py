@@ -1,46 +1,40 @@
-import logging
-from logging import Formatter, INFO
-from urllib.parse import urlparse
-import json
 import functools
+import json
+import logging
 import os
 import sys
 import time
+from logging import INFO, Formatter
+from urllib.parse import urlparse
 
+import jinja2
+import requests
 from canvasapi.exceptions import CanvasException
 from flask import (
     Flask,
-    render_template,
-    session,
-    request,
-    redirect,
-    url_for,
     Response,
+    redirect,
+    render_template,
+    request,
     send_from_directory,
+    session,
+    url_for,
 )
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
 from flask_caching import Cache
-from sqlalchemy import text
-import jinja2
-
-# from pylti.flask import lti
-
+from flask_migrate import Migrate
+from flask_sqlalchemy import SQLAlchemy
 from pylti1p3.contrib.flask import (
     FlaskCacheDataStorage,
     FlaskMessageLaunch,
     FlaskOIDCLogin,
     FlaskRequest,
 )
-from pylti1p3.deep_link_resource import DeepLinkResource
 from pylti1p3.tool_config import ToolConfDict
-
-import requests
 from requests.exceptions import HTTPError
-
-from utils import filter_tool_list, slugify
+from sqlalchemy import text
 
 from cli import register_cli
+from utils import filter_tool_list, slugify
 
 app = Flask(__name__)
 app.config.from_object(os.environ.get("CONFIG", "config.DevelopmentConfig"))
@@ -267,7 +261,8 @@ def get_launch_data_storage():
 def lti_required(role=None):
     """
     LTI Protector - only allow access to routes if user has been authenticated and has a launch ID.
-    You can also pass in a role to restrict access to certain roles e.g. @lti_required(role="staff")
+    You can also pass in a role to restrict access to certain roles
+    e.g. @lti_required(role="staff")
 
     Args:
         role (str, optional): The role to restrict access to. Defaults to None.

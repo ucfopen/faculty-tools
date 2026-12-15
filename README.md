@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/ucfopen/faculty-tools.svg?branch=master)](https://travis-ci.org/ucfopen/faculty-tools)
+[![Run Python Tests and Build Image](https://github.com/ucfopen/faculty-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/ucfopen/faculty-tools/actions/workflows/ci.yml)
 [![Coverage Status](https://coveralls.io/repos/github/ucfopen/faculty-tools/badge.svg?branch=master)](https://coveralls.io/github/ucfopen/faculty-tools?branch=master)
 [![Join UCF Open Slack Discussions](https://badgen.net/badge/icon/ucfopen?icon=slack&label=slack&color=pink)](https://dl.ucf.edu/join-ucfopen)
 

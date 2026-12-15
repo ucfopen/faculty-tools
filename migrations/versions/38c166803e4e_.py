@@ -1,14 +1,13 @@
 """empty message
 
 Revision ID: 38c166803e4e
-Revises: 
+Revises:
 Create Date: 2024-02-16 21:52:47.294151
 
 """
 
 from alembic import op
 import sqlalchemy as sa
-
 
 # revision identifiers, used by Alembic.
 revision = "38c166803e4e"
