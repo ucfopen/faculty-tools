@@ -32,24 +32,6 @@ class BaseConfig(object):
     # Set this in .env file.
     SECRET_KEY = os.environ.get("SECRET_KEY")
 
-    # LTI consumer key and shared secret
-    # CONSUMER_KEY = os.environ.get("LTI_KEY")
-    # SHARED_SECRET = os.environ.get("LTI_SECRET")
-
-    # Configuration for pylti library. Uses the above key and secret
-    # PYLTI_CONFIG = {
-    #     "consumers": {CONSUMER_KEY: {"secret": SHARED_SECRET}},
-    #     # Custom configurable roles
-    #     "roles": {
-    #         "staff": [
-    #             "urn:lti:instrole:ims/lis/Administrator",
-    #             "Instructor",
-    #             "ContentDeveloper",
-    #             "urn:lti:role:ims/lis/TeachingAssistant",
-    #         ]
-    #     },
-    # }
-
     # The "Oauth2 Redirect URI" that you provided to Instructure.
     # Set in .env file
     OAUTH2_URI = os.environ.get("OAUTH2_URI")  # ex. 'http://localhost:9001/oauthlogin'

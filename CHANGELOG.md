@@ -2,11 +2,20 @@
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-17
+
 ### General
 
 - Implement LTI 1.3 standard for tool launch
 - Move refresh and access tokens from session storage to db storage
-- add Makefile for easier docker and utility commands
+- Dockerized application
+
+### Backstage
+
+- Add Makefile for easier docker and utility commands
+- Rework test suite for LTI 1.3
+- Changed from Travis CI to GitHub Actions
+- Add pyproject.toml
 
 ## [2.0.1] - 2020-05-21
 
@@ -53,7 +62,8 @@
 
 - Initial Release
 
-[Unreleased]: https://github.com/ucfopen/faculty-tools/compare/v2.0.1...master
+[Unreleased]: https://github.com/ucfopen/faculty-tools/compare/v3.0.0...master
+[3.0.0]: https://github.com/ucfopen/faculty-tools/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/ucfopen/faculty-tools/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/ucfopen/faculty-tools/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/ucfopen/faculty-tools/compare/v1.1.0...v1.2.0

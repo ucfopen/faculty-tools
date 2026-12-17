@@ -14,7 +14,7 @@ services:
       - .:/app
 
   db:
-    image: mysql:5.7
+    image: mysql:8.2.0
     platform: linux/amd64
     volumes:
       - ft_dbdata:/var/lib/mysql

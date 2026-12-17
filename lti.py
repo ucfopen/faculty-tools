@@ -459,7 +459,7 @@ def index():
     )
 
 
-@app.route("/status", methods=["GET"])
+@app.route("/status/", methods=["GET"])
 def status():
     """
     Runs smoke tests and reports status
@@ -467,31 +467,13 @@ def status():
 
     status = {
         "tool": "Faculty Tools",
-        "checks": {"index": False, "xml": False, "db": False, "dev_key": False},
+        "checks": {"db": False, "dev_key": False},
         "url": url_for("index", _external=True),
-        "xml_url": url_for("xml", _external=True),
+        "lti_config": url_for("config", _external=True),
+        "oauth_redirect_uri": url_for("oauth_login", _external=True),
         "base_url": app.config["BASE_URL"],
         "debug": app.debug,
     }
-
-    # Check index
-    try:
-        response = requests.get(url_for("index", _external=True), verify=False)
-        index_check = (
-            response.status_code == 200 and app.config["TOOL_TITLE"] in response.text
-        )
-        status["checks"]["index"] = index_check
-    except Exception:
-        app.logger.exception("Index check failed.")
-
-    # Check xml
-    try:
-        response = requests.get(url_for("xml", _external=True), verify=False)
-        status["checks"]["xml"] = "application/xml" in response.headers.get(
-            "Content-Type"
-        )
-    except Exception:
-        app.logger.exception("XML check failed.")
 
     # Check DB connection
     try:
@@ -516,17 +498,6 @@ def status():
     # Overall health check - if all checks are True
     status["healthy"] = all(v is True for k, v in list(status["checks"].items()))
     return Response(json.dumps(status), mimetype="application/json")
-
-
-@app.route("/xml/", methods=["POST", "GET"])
-def xml():
-    """
-    Returns the lti.xml file for the app.
-    XML can be built at https://www.eduappcenter.com/
-    """
-    return Response(
-        render_template("test.xml", url=request.url_root), mimetype="application/xml"
-    )
 
 
 @app.route("/lticonfig/", methods=["GET"])
