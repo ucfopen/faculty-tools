@@ -1,0 +1,32 @@
+[project]
+name = "faculty-tools"
+version = "3.0.0"
+description = "An LTI 1.3 tool that displays and launches other LTI tools"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Matthew Emond", email = "me@ucf.edu" },
+    { name = "Shea Silverman" },
+    { name = "Keegan Berry" },
+    { name = "Zachary Berry" },
+    { name = "Daniel Gawne" }
+]
+maintainers = [
+    { name = "Matthew Emond", email = "me@ucf.edu" }
+]
+
+[tool.black]
+line-length = 88
+target_version = ['py311', 'py312', 'py313', 'py314', 'py315']
+exclude = "migrations|src"
+
+[tool.coverage.run]
+omit = [
+    "migrations/*",
+    "src/*",
+    "gunicorn_conf.py",
+]
+
+[tool.isort]
+profile = "black"
+skip = "migrations, src"
