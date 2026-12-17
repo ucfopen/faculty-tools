@@ -4,6 +4,6 @@ gunicorn==27.0.1
 mysqlclient==2.3.2
 Flask-Migrate==4.1.0
 canvasapi==3.7.0
-pycryptodome==4.7.0
+pycryptodome==4.8.0
 Flask-Caching==2.5.1
 requests==2.34.2
