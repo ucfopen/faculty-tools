@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Backstage
+
+- Add dependabot configuration
+
 ## [3.0.0] - 2026-12-17
 
 ### General
