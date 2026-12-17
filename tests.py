@@ -508,11 +508,6 @@ class LtiTestCase(unittest.TestCase):
         with lti.app.test_request_context():
             self.assertEqual(lti.app.jinja_env.filters["slugify"]("A & B"), "a-b")
 
-    def test_xml_route_returns_application_xml(self):
-        response = self.client.get("/xml/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("application/xml", response.content_type)
-
     def test_lti_config_route_returns_json_and_domain(self):
         response = self.client.get("/lticonfig/")
         self.assertEqual(response.status_code, 200)
@@ -525,8 +520,6 @@ class LtiTestCase(unittest.TestCase):
             patch.object(lti.db.session, "query") as mock_query,
         ):
             mock_response = MagicMock(status_code=200)
-            mock_response.text = "Faculty Tools"
-            mock_response.headers = {"Content-Type": "application/xml"}
             mock_get.return_value = mock_response
             mock_query.return_value.all.return_value = [(1,)]
 
@@ -537,7 +530,7 @@ class LtiTestCase(unittest.TestCase):
         self.assertIn("checks", payload)
         self.assertEqual(
             set(payload["checks"]),
-            {"index", "xml", "db", "dev_key"},
+            {"db", "dev_key"},
         )
 
     def test_refresh_access_token_success_updates_user(self):
@@ -883,15 +876,15 @@ class LtiTestCase(unittest.TestCase):
             patch.object(lti.db.session, "query", side_effect=RuntimeError("db down")),
             self.assertLogs(lti.app.logger, level="ERROR") as logs,
         ):
-            response = self.client.get("/status")
+            response = self.client.get("/status/")
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json["healthy"])
         self.assertEqual(
             response.json["checks"],
-            {"index": False, "xml": False, "db": False, "dev_key": False},
+            {"db": False, "dev_key": False},
         )
-        self.assertEqual(get.call_count, 3)
-        self.assertEqual(len(logs.records), 4)
+        self.assertEqual(get.call_count, 1)
+        self.assertEqual(len(logs.records), 2)
 
     def test_refresh_rejects_missing_fields_and_preserves_unrotated_token(self):
         user = SimpleNamespace(refresh_key="old-refresh", expires_in=1, user_id=42)
